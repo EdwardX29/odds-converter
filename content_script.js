@@ -1,5 +1,6 @@
-const ODDS_REGEX = /([+-])(\d{3,})/g;
+const ODDS_REGEX = /([+\-−–])(\d{3,})/g;
 const PROBABILITY_SUFFIX_REGEX = / \(\d*\.?\d+%\)/g;
+const MINUS_SIGN_REGEX = /[−–]/g;
 const EXCLUDED_TAGS = new Set([
   "SCRIPT",
   "STYLE",
@@ -15,9 +16,10 @@ let observer = null;
 // Replacer function that takes in "+140", "-350", etc.
 // Returns the replacement string eg. "+140 (41.7%)"
 function replacer(match) {
-  const num = parseInt(match.slice(1), 10);
+  const normalizedMatch = match.replace(MINUS_SIGN_REGEX, "-");
+  const num = parseInt(normalizedMatch.slice(1), 10);
   let replacement = "";
-  if (match[0] === "-") {
+  if (normalizedMatch[0] === "-") {
     replacement = ((num / (num + 100)) * 100).toFixed(1);
   } else {
     replacement = ((100 / (num + 100)) * 100).toFixed(1);
@@ -38,8 +40,11 @@ function transformTextNode(textNode, active) {
   }
 
   const sourceText = textNode.data;
+  const normalizedSourceText = sourceText.replace(MINUS_SIGN_REGEX, "-");
   const nextText = active
-    ? sourceText.replace(PROBABILITY_SUFFIX_REGEX, "").replace(ODDS_REGEX, replacer)
+    ? normalizedSourceText
+        .replace(PROBABILITY_SUFFIX_REGEX, "")
+        .replace(ODDS_REGEX, replacer)
     : sourceText.replace(PROBABILITY_SUFFIX_REGEX, "");
 
   if (nextText !== sourceText) {

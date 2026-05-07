@@ -24,7 +24,7 @@
             "js": [
                 "content_script.js"
             ],
-            "run_on": "document_end"
+            "run_at": "document_end"
         }
     ],
     "icons": {
